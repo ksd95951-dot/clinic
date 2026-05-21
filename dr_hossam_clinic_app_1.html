@@ -1,0 +1,785 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --teal-50: #E1F5EE; --teal-100: #9FE1CB; --teal-200: #5DCAA5;
+    --teal-600: #0F6E56; --teal-800: #085041; --teal-900: #04342C;
+    --blue-50: #E6F1FB; --blue-200: #85B7EB; --blue-600: #185FA5;
+    --amber-50: #FAEEDA; --amber-400: #BA7517; --amber-600: #854F0B;
+    --gray-50: #F1EFE8; --gray-200: #B4B2A9; --gray-600: #5F5E5A;
+  }
+
+  body { font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl; }
+
+  #app {
+    min-height: 600px;
+    background: var(--color-background-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* WELCOME SCREEN */
+  #welcome-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 600px;
+    padding: 3rem 2rem;
+    background: linear-gradient(160deg, var(--teal-900) 0%, var(--teal-600) 50%, var(--teal-200) 100%);
+    text-align: center;
+    animation: fadeIn 0.8s ease;
+  }
+
+  .welcome-logo {
+    width: 90px; height: 90px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem;
+    border: 2px solid rgba(255,255,255,0.3);
+    animation: pulse 2s infinite;
+  }
+
+  .welcome-logo i { font-size: 40px; color: #fff; }
+
+  .welcome-title {
+    font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.7);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.4rem;
+  }
+  .welcome-name {
+    font-size: 28px; font-weight: 700; color: #fff;
+    margin-bottom: 0.3rem;
+  }
+  .welcome-sub {
+    font-size: 14px; color: rgba(255,255,255,0.65);
+    margin-bottom: 2.5rem;
+  }
+  .welcome-btn {
+    background: #fff;
+    color: var(--teal-800);
+    border: none;
+    padding: 14px 40px;
+    border-radius: 50px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  }
+  .welcome-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
+  .welcome-btn:active { transform: scale(0.98); }
+
+  /* MAIN APP */
+  #main-app { display: none; min-height: 600px; flex-direction: column; }
+
+  /* HEADER */
+  .app-header {
+    background: var(--teal-900);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .header-info { display: flex; align-items: center; gap: 10px; }
+  .header-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid rgba(255,255,255,0.3);
+  }
+  .header-avatar i { font-size: 20px; color: #fff; }
+  .header-text p:first-child { font-size: 11px; color: rgba(255,255,255,0.6); }
+  .header-text p:last-child { font-size: 14px; font-weight: 700; color: #fff; }
+  .header-stat {
+    text-align: center;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 6px 14px;
+    border: 0.5px solid rgba(255,255,255,0.2);
+  }
+  .header-stat span:first-child { display: block; font-size: 18px; font-weight: 700; color: #fff; }
+  .header-stat span:last-child { font-size: 10px; color: rgba(255,255,255,0.6); }
+
+  /* TABS */
+  .tab-bar {
+    background: var(--color-background-primary);
+    display: flex;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .tab-btn {
+    flex: 1; padding: 12px 8px;
+    background: none; border: none;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    border-bottom: 2.5px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab-btn.active { color: var(--teal-600); border-bottom-color: var(--teal-600); }
+  .tab-btn i { font-size: 17px; }
+
+  /* CONTENT */
+  .tab-content { display: none; padding: 16px; flex: 1; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+  /* ADD PRESCRIPTION FORM */
+  .section-title {
+    font-size: 15px; font-weight: 700;
+    color: var(--color-text-primary);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .section-title i { font-size: 18px; color: var(--teal-600); }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    font-size: 12px; font-weight: 600;
+    color: var(--color-text-secondary);
+    margin-bottom: 5px; display: block;
+  }
+  .form-input {
+    width: 100%; padding: 10px 14px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { outline: none; border-color: var(--teal-200); }
+
+  /* CAMERA / UPLOAD AREA */
+  .upload-area {
+    border: 1.5px dashed var(--color-border-secondary);
+    border-radius: var(--border-radius-lg);
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+    background: var(--color-background-secondary);
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-area:hover { border-color: var(--teal-200); background: var(--teal-50); }
+  .upload-area i { font-size: 36px; color: var(--teal-600); margin-bottom: 8px; display: block; }
+  .upload-area p { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .upload-area small { font-size: 11px; color: var(--color-text-tertiary); }
+  #file-input { display: none; }
+
+  #preview-wrap { display: none; position: relative; }
+  #preview-img {
+    width: 100%; max-height: 200px; object-fit: contain;
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+  .remove-img {
+    position: absolute; top: 6px; left: 6px;
+    background: #E24B4A; color: #fff; border: none;
+    border-radius: 50%; width: 26px; height: 26px;
+    cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .save-btn {
+    width: 100%; padding: 13px;
+    background: var(--teal-600);
+    color: #fff; border: none;
+    border-radius: var(--border-radius-md);
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .save-btn:hover { background: var(--teal-800); }
+  .save-btn:active { transform: scale(0.98); }
+  .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--teal-800);
+    color: #fff; padding: 10px 22px;
+    border-radius: 50px; font-size: 13px; font-weight: 500;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 9999; white-space: nowrap;
+    display: flex; align-items: center; gap: 7px;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* SEARCH TAB */
+  .search-bar {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .search-bar .form-input { flex: 1; }
+  .search-clear {
+    padding: 10px 14px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-secondary);
+    cursor: pointer; color: var(--color-text-secondary);
+    font-size: 16px;
+  }
+
+  /* RECORDS LIST */
+  #records-list, #search-results { display: flex; flex-direction: column; gap: 10px; }
+
+  .record-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .record-card:hover { border-color: var(--teal-200); background: var(--teal-50); }
+  .record-thumb {
+    width: 52px; height: 52px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 0.5px solid var(--color-border-tertiary);
+    flex-shrink: 0;
+  }
+  .record-thumb-placeholder {
+    width: 52px; height: 52px;
+    border-radius: 8px;
+    background: var(--teal-50);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    border: 0.5px solid var(--color-border-tertiary);
+  }
+  .record-thumb-placeholder i { font-size: 22px; color: var(--teal-600); }
+  .record-info { flex: 1; min-width: 0; }
+  .record-name {
+    font-size: 14px; font-weight: 700;
+    color: var(--color-text-primary);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .record-date { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .record-notes { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .record-arrow { color: var(--color-text-tertiary); font-size: 16px; }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px;
+    color: var(--color-text-secondary);
+  }
+  .empty-state i { font-size: 44px; color: var(--color-text-tertiary); margin-bottom: 10px; display: block; }
+  .empty-state p { font-size: 14px; }
+
+  /* MODAL */
+  #modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 1000;
+    align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  #modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+  .modal-box {
+    background: var(--color-background-primary);
+    border-radius: var(--border-radius-lg);
+    width: 100%; max-width: 480px;
+    max-height: 80vh;
+    overflow-y: auto;
+    padding: 20px;
+    position: relative;
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--color-text-primary); }
+  .modal-close {
+    background: none; border: none;
+    font-size: 20px; color: var(--color-text-secondary);
+    cursor: pointer; padding: 4px;
+  }
+  .modal-prescription-img {
+    width: 100%; border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    margin-bottom: 14px;
+  }
+  .modal-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .meta-item {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 8px 12px;
+  }
+  .meta-item label { font-size: 10px; color: var(--color-text-tertiary); display: block; margin-bottom: 2px; }
+  .meta-item span { font-size: 13px; font-weight: 600; color: var(--color-text-primary); }
+  .delete-btn {
+    width: 100%; padding: 11px;
+    background: none;
+    border: 0.5px solid #E24B4A;
+    color: #E24B4A;
+    border-radius: var(--border-radius-md);
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .delete-btn:hover { background: #FCEBEB; }
+
+  .folder-card { border-right: 3px solid var(--teal-200); }
+  .folder-card:hover { border-right-color: var(--teal-600); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.2); } 50% { box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
+
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px;
+    background: var(--teal-50); color: var(--teal-800);
+    margin-right: 4px;
+  }
+</style>
+
+<div id="app" role="main">
+  <h2 class="sr-only">تطبيق عيادة الدكتور محمد حسام لإدارة روشتات المرضى</h2>
+
+  <!-- WELCOME -->
+  <div id="welcome-screen">
+    <div class="welcome-logo"><i class="ti ti-stethoscope" aria-hidden="true"></i></div>
+    <p class="welcome-title">نظام إدارة العيادة</p>
+    <p class="welcome-name">مرحباً دكتور محمد حسام 👋</p>
+    <p class="welcome-sub">نظام حفظ وإدارة روشتات المرضى</p>
+    <button class="welcome-btn" onclick="enterApp()">
+      <i class="ti ti-login" aria-hidden="true"></i>
+      دخول العيادة
+    </button>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="main-app">
+    <div class="app-header">
+      <div class="header-info">
+        <div class="header-avatar"><i class="ti ti-user-circle" aria-hidden="true"></i></div>
+        <div class="header-text">
+          <p>أهلاً بك،</p>
+          <p>د. محمد حسام</p>
+        </div>
+      </div>
+      <div class="header-stat">
+        <span id="total-count">0</span>
+        <span>زيارة</span>
+        <span id="patients-sub" style="display:block;font-size:9px;color:rgba(255,255,255,0.5);margin-top:1px;">0 مريض</span>
+      </div>
+    </div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab('add')" id="tab-add">
+        <i class="ti ti-camera-plus" aria-hidden="true"></i> روشتة جديدة
+      </button>
+      <button class="tab-btn" onclick="switchTab('list')" id="tab-list">
+        <i class="ti ti-list" aria-hidden="true"></i> الحالات
+      </button>
+      <button class="tab-btn" onclick="switchTab('search')" id="tab-search">
+        <i class="ti ti-search" aria-hidden="true"></i> بحث
+      </button>
+    </div>
+
+    <!-- TAB: ADD -->
+    <div class="tab-content active" id="tab-content-add">
+      <p class="section-title"><i class="ti ti-file-plus" aria-hidden="true"></i>إضافة روشتة جديدة</p>
+
+      <div class="form-group">
+        <label class="form-label">اسم المريض *</label>
+        <input type="text" class="form-input" id="patient-name" placeholder="أدخل اسم المريض كاملاً">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">تاريخ الكشف *</label>
+        <input type="date" class="form-input" id="visit-date">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">ملاحظات (اختياري)</label>
+        <input type="text" class="form-input" id="notes" placeholder="مثال: متابعة، حالة طارئة...">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">صورة الروشتة</label>
+        <div class="upload-area" onclick="document.getElementById('file-input').click()" id="upload-zone">
+          <i class="ti ti-camera" aria-hidden="true"></i>
+          <p>اضغط لتصوير أو رفع الروشتة</p>
+          <small>يدعم: JPG, PNG, HEIC</small>
+        </div>
+        <div id="preview-wrap">
+          <img id="preview-img" src="" alt="معاينة الروشتة">
+          <button class="remove-img" onclick="removeImg()" aria-label="حذف الصورة">
+            <i class="ti ti-x" aria-hidden="true"></i>
+          </button>
+        </div>
+        <input type="file" id="file-input" accept="image/*" capture="environment" onchange="handleFile(this)">
+      </div>
+
+      <button class="save-btn" onclick="saveRecord()" id="save-btn">
+        <i class="ti ti-device-floppy" aria-hidden="true"></i>
+        حفظ الروشتة
+      </button>
+    </div>
+
+    <!-- TAB: LIST -->
+    <div class="tab-content" id="tab-content-list">
+      <div id="list-header">
+        <p class="section-title"><i class="ti ti-folders" aria-hidden="true"></i>ملفات المرضى</p>
+      </div>
+      <div id="records-list"></div>
+    </div>
+
+    <!-- TAB: SEARCH -->
+    <div class="tab-content" id="tab-content-search">
+      <p class="section-title"><i class="ti ti-search" aria-hidden="true"></i>بحث عن مريض</p>
+      <div class="search-bar">
+        <input type="text" class="form-input" id="search-input" placeholder="ابحث باسم المريض..." oninput="doSearch()">
+        <button class="search-clear" onclick="clearSearch()" aria-label="مسح البحث">
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="search-results"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" role="dialog" aria-modal="true" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-patient-name">—</span>
+      <button class="modal-close" onclick="closeModal()" aria-label="إغلاق"><i class="ti ti-x" aria-hidden="true"></i></button>
+    </div>
+    <div id="modal-visits-count" style="font-size:11px;color:var(--color-text-secondary);margin-bottom:10px;margin-top:-8px;"></div>
+    <img id="modal-img" src="" alt="روشتة" class="modal-prescription-img" style="display:none">
+    <div id="modal-no-img" style="display:none; text-align:center; padding:30px; background:var(--color-background-secondary); border-radius:var(--border-radius-md); margin-bottom:14px;">
+      <i class="ti ti-file-x" style="font-size:36px; color:var(--color-text-tertiary); display:block; margin-bottom:8px;" aria-hidden="true"></i>
+      <span style="font-size:13px; color:var(--color-text-secondary);">لا توجد صورة للروشتة</span>
+    </div>
+    <div class="modal-meta">
+      <div class="meta-item"><label>اسم المريض</label><span id="modal-name-meta">—</span></div>
+      <div class="meta-item"><label>تاريخ الزيارة</label><span id="modal-date-meta">—</span></div>
+      <div class="meta-item" style="grid-column:1/-1;"><label>ملاحظات</label><span id="modal-notes-meta">—</span></div>
+    </div>
+    <button class="delete-btn" onclick="deleteCurrentVisit()">
+      <i class="ti ti-trash" aria-hidden="true"></i>
+      حذف هذه الزيارة
+    </button>
+  </div>
+</div>
+
+<div id="toast"><i class="ti ti-check" aria-hidden="true"></i><span id="toast-msg"></span></div>
+
+<script>
+// ─── DATA STRUCTURE ───────────────────────────────────────────────
+// patients = { [normalizedName]: { name, visits: [{id, date, notes, img, createdAt}] } }
+const STORAGE_KEY = 'dr_hossam_patients_v2';
+let patients = {};          // keyed by normalized name
+let currentPatientKey = null;
+let currentVisitId = null;
+let imgDataUrl = null;
+// view state: 'folders' | 'visits'
+let listView = 'folders';
+
+// ─── STORAGE ─────────────────────────────────────────────────────
+function normalizeName(n) { return n.trim().replace(/\s+/g,' ').toLowerCase(); }
+
+function loadPatients() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) patients = JSON.parse(raw);
+    // migrate old flat records if any
+    const oldRaw = localStorage.getItem('dr_hossam_records_v1');
+    if (oldRaw) {
+      const oldRecs = JSON.parse(oldRaw);
+      oldRecs.forEach(r => addVisitToPatient(r.name, r.date, r.notes, r.img, r.createdAt, r.id, false));
+      localStorage.removeItem('dr_hossam_records_v1');
+      saveToStorage();
+    }
+  } catch(e) { patients = {}; }
+}
+
+function saveToStorage() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(patients)); } catch(e) {}
+}
+
+function addVisitToPatient(name, date, notes, img, createdAt, id, save=true) {
+  const key = normalizeName(name);
+  if (!patients[key]) patients[key] = { name: name.trim(), visits: [] };
+  patients[key].visits.unshift({ id: id || Date.now(), date, notes, img: img || null, createdAt: createdAt || new Date().toISOString() });
+  patients[key].visits.sort((a,b) => b.date.localeCompare(a.date));
+  if (save) saveToStorage();
+}
+
+function totalVisits() { return Object.values(patients).reduce((s,p) => s + p.visits.length, 0); }
+function totalPatients() { return Object.keys(patients).length; }
+
+// ─── APP INIT ────────────────────────────────────────────────────
+function enterApp() {
+  document.getElementById('welcome-screen').style.display = 'none';
+  const main = document.getElementById('main-app');
+  main.style.display = 'flex';
+  loadPatients();
+  updateCount();
+  renderFolders();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('visit-date').value = today;
+}
+
+function updateCount() {
+  document.getElementById('total-count').textContent = totalVisits();
+  const sub = document.getElementById('patients-sub');
+  if (sub) sub.textContent = totalPatients() + ' مريض';
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('tab-content-' + name).classList.add('active');
+  if (name === 'list') { listView = 'folders'; renderFolders(); }
+  if (name === 'search') { document.getElementById('search-input').value = ''; renderSearchResults([]); }
+}
+
+// ─── FILE HANDLING ───────────────────────────────────────────────
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    imgDataUrl = e.target.result;
+    document.getElementById('preview-img').src = imgDataUrl;
+    document.getElementById('upload-zone').style.display = 'none';
+    document.getElementById('preview-wrap').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImg() {
+  imgDataUrl = null;
+  document.getElementById('preview-img').src = '';
+  document.getElementById('file-input').value = '';
+  document.getElementById('upload-zone').style.display = 'block';
+  document.getElementById('preview-wrap').style.display = 'none';
+}
+
+// ─── SAVE RECORD ─────────────────────────────────────────────────
+function saveRecord() {
+  const name = document.getElementById('patient-name').value.trim();
+  const date = document.getElementById('visit-date').value;
+  const notes = document.getElementById('notes').value.trim();
+
+  if (!name) { showToast('من فضلك أدخل اسم المريض', true); return; }
+  if (!date) { showToast('من فضلك اختر تاريخ الكشف', true); return; }
+
+  const key = normalizeName(name);
+  const isExisting = !!patients[key];
+  addVisitToPatient(name, date, notes, imgDataUrl);
+  updateCount();
+
+  document.getElementById('patient-name').value = '';
+  document.getElementById('notes').value = '';
+  document.getElementById('visit-date').value = new Date().toISOString().split('T')[0];
+  removeImg();
+
+  if (isExisting) {
+    showToast('✓ تمت إضافة زيارة جديدة لملف ' + patients[key].name);
+  } else {
+    showToast('✓ تم إنشاء ملف جديد للمريض ' + name);
+  }
+  setTimeout(() => { switchTab('list'); }, 1000);
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────
+function formatDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  const months = ['يناير','فبراير','مارس','إبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return day + ' ' + months[parseInt(m)-1] + ' ' + y;
+}
+
+// ─── FOLDER CARDS (patient list) ─────────────────────────────────
+function makeFolderCard(key, patient) {
+  const card = document.createElement('div');
+  card.className = 'record-card folder-card';
+  card.setAttribute('role','button');
+  card.setAttribute('tabindex','0');
+  card.onclick = () => openPatientFolder(key);
+  card.onkeydown = e => { if(e.key==='Enter') openPatientFolder(key); };
+
+  const lastVisit = patient.visits[0];
+  const thumb = lastVisit && lastVisit.img
+    ? `<img class="record-thumb" src="${lastVisit.img}" alt="${patient.name}" loading="lazy">`
+    : `<div class="record-thumb-placeholder"><i class="ti ti-folder-filled" aria-hidden="true" style="color:var(--teal-600)"></i></div>`;
+
+  card.innerHTML = `
+    ${thumb}
+    <div class="record-info">
+      <div class="record-name">${patient.name}</div>
+      <div class="record-date"><i class="ti ti-files" aria-hidden="true" style="font-size:12px;vertical-align:-1px;margin-left:3px;"></i>${patient.visits.length} زيارة</div>
+      <div class="record-notes"><i class="ti ti-calendar" aria-hidden="true" style="font-size:11px;vertical-align:-1px;margin-left:2px;"></i>آخر زيارة: ${formatDate(lastVisit ? lastVisit.date : null)}</div>
+    </div>
+    <i class="ti ti-chevron-left record-arrow" aria-hidden="true"></i>
+  `;
+  return card;
+}
+
+function renderFolders(source) {
+  listView = 'folders';
+  const el = document.getElementById('records-list');
+  el.innerHTML = '';
+
+  // back button area
+  document.getElementById('list-header').innerHTML = `
+    <p class="section-title"><i class="ti ti-folders" aria-hidden="true"></i>ملفات المرضى</p>
+  `;
+
+  const keys = source || Object.keys(patients).sort((a,b) => {
+    const la = patients[a].visits[0]?.date || ''; const lb = patients[b].visits[0]?.date || '';
+    return lb.localeCompare(la);
+  });
+
+  if (!keys.length) {
+    el.innerHTML = `<div class="empty-state"><i class="ti ti-clipboard-x" aria-hidden="true"></i><p>لا توجد حالات محفوظة بعد</p></div>`;
+    return;
+  }
+  keys.forEach(k => el.appendChild(makeFolderCard(k, patients[k])));
+}
+
+// ─── PATIENT FOLDER (visit list) ─────────────────────────────────
+function openPatientFolder(key) {
+  listView = 'visits';
+  currentPatientKey = key;
+  const patient = patients[key];
+  const el = document.getElementById('records-list');
+  el.innerHTML = '';
+
+  document.getElementById('list-header').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      <button onclick="renderFolders()" style="background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:8px;color:var(--teal-600);font-size:20px;display:flex;align-items:center;" aria-label="رجوع"><i class="ti ti-arrow-right"></i></button>
+      <div>
+        <p class="section-title" style="margin-bottom:0"><i class="ti ti-folder-open" aria-hidden="true"></i>${patient.name}</p>
+        <span style="font-size:11px;color:var(--color-text-secondary);margin-right:28px;">${patient.visits.length} زيارة محفوظة</span>
+      </div>
+    </div>
+  `;
+
+  patient.visits.forEach(v => el.appendChild(makeVisitCard(key, v)));
+}
+
+function makeVisitCard(patientKey, visit) {
+  const card = document.createElement('div');
+  card.className = 'record-card';
+  card.setAttribute('role','button');
+  card.setAttribute('tabindex','0');
+  card.onclick = () => openVisitModal(patientKey, visit.id);
+  card.onkeydown = e => { if(e.key==='Enter') openVisitModal(patientKey, visit.id); };
+
+  const thumb = visit.img
+    ? `<img class="record-thumb" src="${visit.img}" alt="روشتة" loading="lazy">`
+    : `<div class="record-thumb-placeholder"><i class="ti ti-file-medical" aria-hidden="true"></i></div>`;
+
+  card.innerHTML = `
+    ${thumb}
+    <div class="record-info">
+      <div class="record-date" style="font-size:13px;font-weight:700;color:var(--color-text-primary)"><i class="ti ti-calendar" aria-hidden="true" style="font-size:12px;vertical-align:-1px;margin-left:3px;"></i>${formatDate(visit.date)}</div>
+      ${visit.notes ? `<div class="record-notes">${visit.notes}</div>` : '<div class="record-notes" style="color:var(--color-text-tertiary)">بدون ملاحظات</div>'}
+    </div>
+    <i class="ti ti-chevron-left record-arrow" aria-hidden="true"></i>
+  `;
+  return card;
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────
+function doSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) { renderSearchResults([]); return; }
+  const found = Object.keys(patients).filter(k => patients[k].name.includes(q));
+  renderSearchResults(found, q);
+}
+
+function renderSearchResults(keys, q) {
+  const el = document.getElementById('search-results');
+  el.innerHTML = '';
+  if (!q) { el.innerHTML = `<div class="empty-state"><i class="ti ti-search" aria-hidden="true"></i><p>ابحث باسم المريض</p></div>`; return; }
+  if (!keys.length) { el.innerHTML = `<div class="empty-state"><i class="ti ti-mood-sad" aria-hidden="true"></i><p>لا توجد نتائج لـ "${q}"</p></div>`; return; }
+  keys.forEach(k => el.appendChild(makeFolderCard(k, patients[k])));
+}
+
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  renderSearchResults([]);
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────
+function openVisitModal(patientKey, visitId) {
+  const patient = patients[patientKey];
+  const visit = patient.visits.find(v => v.id === visitId);
+  if (!visit) return;
+  currentPatientKey = patientKey;
+  currentVisitId = visitId;
+
+  document.getElementById('modal-patient-name').textContent = patient.name;
+  document.getElementById('modal-name-meta').textContent = patient.name;
+  document.getElementById('modal-date-meta').textContent = formatDate(visit.date);
+  document.getElementById('modal-notes-meta').textContent = visit.notes || 'لا توجد ملاحظات';
+
+  // visits count badge
+  const countBadge = document.getElementById('modal-visits-count');
+  if (countBadge) countBadge.textContent = 'إجمالي الزيارات: ' + patient.visits.length;
+
+  const img = document.getElementById('modal-img');
+  const noImg = document.getElementById('modal-no-img');
+  if (visit.img) {
+    img.src = visit.img; img.style.display = 'block'; noImg.style.display = 'none';
+  } else {
+    img.style.display = 'none'; noImg.style.display = 'block';
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  currentVisitId = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function deleteCurrentVisit() {
+  if (!currentPatientKey || !currentVisitId) return;
+  const patient = patients[currentPatientKey];
+  if (!confirm('هل تريد حذف هذه الزيارة؟')) return;
+  patient.visits = patient.visits.filter(v => v.id !== currentVisitId);
+  if (patient.visits.length === 0) {
+    delete patients[currentPatientKey];
+    saveToStorage(); updateCount(); closeModal(); renderFolders();
+    showToast('تم حذف ملف المريض بالكامل');
+  } else {
+    saveToStorage(); updateCount(); closeModal();
+    openPatientFolder(currentPatientKey);
+    showToast('تم حذف الزيارة');
+  }
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────
+function showToast(msg, isErr) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.style.background = isErr ? '#A32D2D' : 'var(--teal-800)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+loadPatients();
+</script>
